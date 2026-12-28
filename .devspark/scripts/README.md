@@ -10,7 +10,9 @@ script resolution).
 ## Layout and Parity
 
 - `bash/` — POSIX Bash implementations
-- `powershell/` — PowerShell 7+ implementations
+- `powershell/` — PowerShell 7+ implementations. Every script declares
+  `#requires -Version 7.0`, so Windows PowerShell 5.1 stops with a version
+  error instead of a parse error.
 
 Constitution §VI (Platform Parity) requires every `bash/<name>.sh` to have a
 matching `powershell/<name>.ps1` with equivalent behavior, and vice versa.
@@ -27,6 +29,20 @@ Since every script uses `#!/usr/bin/env bash`, it resolves to whichever
 namerefs, and associative arrays (`declare -A`). When testing locally on a
 Mac, run scripts with `/bin/bash` explicitly (not just `bash`) to catch
 regressions even if Homebrew bash is installed and earlier on `PATH`.
+
+Two further rules follow from the same platform:
+
+- **Guard array expansions.** Under `set -u`, bash 3.2 treats `"${arr[@]}"`
+  of an empty array as an unbound variable and aborts. Write
+  `${arr[@]+"${arr[@]}"}` (and `"${arr[*]-}"`), which expands to nothing when
+  the array is empty and is identical otherwise.
+- **POSIX regex only.** macOS ships BSD `sed` and `grep`. BSD `sed` silently
+  ignores GNU escapes (`\s`, `\S`, `\b`, `\w`, `\+`) and BSD `grep` has no
+  `-P`, so a pattern can run cleanly and match nothing. Use `sed -E` /
+  `grep -E` with POSIX classes such as `[[:space:]]` and `[^[:space:]]`.
+
+`tests/test_bash_portability_contract.py` rejects all of these constructs and
+parses every script with `/bin/bash -n`.
 
 ## Unified Branch Creation
 

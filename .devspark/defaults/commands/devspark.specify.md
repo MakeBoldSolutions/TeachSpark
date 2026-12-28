@@ -45,8 +45,19 @@ and nothing the change does not need.
 
 ## Understand
 
-1. Treat the user's request as the source of intent. Identify the desired outcome and what observable
-   behavior would demonstrate the first useful increment. Do not write a requirements catalog.
+For document work, establish the audience, decision context, approved sources, document owner,
+review path, and intended publication target as part of the same bounded delta. Reuse information
+already supplied by the user or repository. These are the document's acceptance criteria, not a
+separate workflow or a requirement to produce a planning bundle.
+
+1. Treat the user's request as the source of intent. Identify the desired outcome, the observable
+   acceptance evidence, and material exclusions for the first useful increment. A smaller increment
+   must still satisfy the requested outcome unless the developer authorizes splitting it. Derive
+   obligations from that request and applicable contracts; adjacent improvements and future
+   possibilities are not acceptance criteria. Carry explicit operating assumptions (target
+   environment, supported users, configuration and decision owner) under preamble §13; do not
+   turn missing details into a questionnaire or invent additional supported environments or users.
+   Do not write a requirements catalog.
 2. Inspect only relevant existing code, tests, contracts, and `.knowledge/`. Reuse repository
    patterns. If the user names an issue or work item, use it as source context through
    `## Work-Item Grounding`; do not guess or search for a matching item.
@@ -98,6 +109,39 @@ When both hold, offer the review and act on the answer:
   unreachable, unauthenticated, or slow must never block starting work.
 
 Make the offer before `## Start Safely`, so the item can still inform the branch name.
+
+## Prospective Spec Context
+
+This applies **only when the developer explicitly names a Prospective Spec** from an optional roadmap
+(an id such as `ps-004`, or a PS path). Otherwise skip it silently: never search for a roadmap or a
+matching PS, and never mention roadmaps.
+
+Run `roadmap-check.sh locate <id> --json` (or `roadmap-check.ps1 locate <id> -Json`), adding
+`--root <path>` when the developer gave a roadmap location. When they gave a PS path, pass it unchanged
+in place of the id. Use the team script override under `.devspark.work/scripts/bash/roadmap-check.sh`
+(or `powershell/roadmap-check.ps1`) when present; otherwise use `.devspark/scripts/` in installed
+repos or `scripts/` in the DevSpark source repo. Read the PS at `ITEM.path` (relative to `ROADMAP_ROOT`) as intake
+context: its outcome, current reality, scope and standalone boundary, future-health expectations,
+dependencies, decisions, and completion expectations. Verify its current-reality claims against the
+repository; code and Git evidence outrank a stale planning claim. Then continue with the normal
+workflow below. When `REQUESTED_SUPPORTING` is nonempty, also read that supporting document under
+`ROADMAP_ROOT`; `ITEM` remains its primary Prospective Spec.
+
+- When `ITEM` is missing or ambiguous, `DEPENDENCIES` include an item that is not `complete`, or
+  `ITEM.blockers` is nonempty, report it and let the developer decide. It is context, not a gate.
+  The PS can identify independently startable work.
+- If `ITEM.status` is `complete` or `dropped`, report its disposition rather than suggesting the
+  original work as a new delivery; let the developer choose any distinct follow-on.
+- When the outcome looks larger than one independently shippable increment, say so and suggest
+  `/devspark-roadmap` to right-size it. Do not split it here.
+- Do not edit the roadmap or the PS. Recording delivery progress and closing the PS is
+  `/devspark-roadmap`'s job, but this branch owns saying whether it finishes the PS: record the
+  **Spec disposition** (see Continuity) in `work.md` and state at the outset which part of the PS this
+  branch delivers and whether it is the final one.
+- The PS id is planning traceability. It may appear in the branch description, `work.md`, a commit
+  message, or the pull request description, but never in shipped code, tests, or `.knowledge/`. Pass
+  the PS id and title (for example `ps-004 storage format v2`), not its path or `--root`, as the
+  branch description in `## Start Safely`.
 
 ## Governance and Verification
 
@@ -154,7 +198,7 @@ When a material decision, unresolved blocker, intended outcome, or next action w
 lost between sessions, create or update only
 `.devspark.work/specs/<branch>/work.md`. Keep it short and limited to:
 
-- Intended outcome
+- Intended outcome, acceptance evidence, material exclusions and explicit operating assumptions
 - Material decisions, each with the basis it rests on (evidence paths or contracts and a commit)
   when it came from on-demand assurance
 - Unresolved blockers
@@ -164,6 +208,33 @@ lost between sessions, create or update only
 - Required obligations, only for an applicable mandatory control, each naming its authority
   (assurance-contract.md §13); an unchecked one, or one checked without an evidence reference, blocks
   delivery
+- A `## Spec disposition` section, required whenever a Prospective Spec was named (otherwise omit it):
+
+  ```markdown
+  ## Spec disposition
+
+  ps: ps-NNN
+  closes_ps: yes | no
+
+  | Leftover | Disposition |
+  |---|---|
+  | <scope in the PS this branch does not finish> | done / later slice / moved to ps-NNN / tracked in <reference> / dropped: <reason> |
+  ```
+
+  `closes_ps: yes` means this branch's merged PR finishes the PS's development; `no` means it delivers
+  one slice. Deployment, activation, approval or monitoring work never keeps a PS open. List every
+  piece of the PS this branch leaves unfinished as a leftover row, or write `none`. When an earlier
+  record left something for a later slice, list it with what happened to it. Each row is one of:
+
+  - `done`
+  - `later slice`: a later PR of this same PS will do it; only with `closes_ps: no`
+  - `moved to ps-NNN`: development that belongs to another existing PS (create it with
+    `/devspark-roadmap` first), never the PS this record delivers
+  - `tracked in <reference>`: work that is not development, such as rollout, approval or monitoring,
+    in an existing record such as a work item or URL; never unfinished development
+  - `dropped: <reason>`
+
+  Do not set `Status: Complete` while any leftover row is blank or open, or while `closes_ps` is unset.
 
 Use `**Status**: In Progress` while work remains. Do not repeat facts recoverable from Git or point
 code, tests, or `.knowledge/` back to this temporary record. Mark it `Complete` when the work is
@@ -175,8 +246,9 @@ information instead of fabricating it or silently creating a full-spec.
 
 ## Handoff
 
-Hand off to `/devspark-implement` with the original request, observed repository facts, acceptance
-evidence for the first increment, any material decision already authorized, any invariant, the
+Hand off to `/devspark-implement` with the original request, observed repository facts, the intended
+outcome, acceptance evidence, material exclusions and explicit operating assumptions for the first
+increment, any material decision already authorized, any invariant, the
 verification expectations above, and any mandatory or recommended assurance concern. Do not generate Analyze, Critic, or Judge artifacts here.
 
 Report the branch and next action. No Plan, Tasks, checklist, specification, or review artifact is
