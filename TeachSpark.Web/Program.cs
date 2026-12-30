@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using TeachSpark.Web;
@@ -17,6 +18,15 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(connectionString));
+
+// The keys that protect sign-in cookies and forms. Under IIS they can otherwise live only in memory,
+// so every restart or update would make them unreadable.
+if (builder.Configuration["DataProtection:KeyPath"] is { Length: > 0 } keyPath)
+{
+    builder.Services.AddDataProtection()
+        .SetApplicationName("TeachSpark.Web")
+        .PersistKeysToFileSystem(new DirectoryInfo(keyPath));
+}
 
 // Add Identity services
 builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
