@@ -12,7 +12,7 @@
 
 ## About
 
-TeachSpark is a live demonstration of an AI-powered educational platform built with .NET 10 MVC. It showcases how Large Language Models can be integrated into a modern web application to deliver personalized, adaptive learning experiences.
+TeachSpark is a live demonstration of an AI-powered educational platform built with .NET 11 MVC. It showcases how Large Language Models can be integrated into a modern web application to deliver personalized, adaptive learning experiences.
 
 **Live Site**: [teach.makeboldspark.com](https://teach.makeboldspark.com)
 
@@ -21,7 +21,7 @@ TeachSpark is a live demonstration of an AI-powered educational platform built w
 
 ## 🌟 Overview
 
-TeachSpark is a cutting-edge educational platform built with .NET 10 MVC and powered by advanced Large Language Models. It provides an intelligent, adaptive learning environment that personalizes content delivery based on individual learning patterns and preferences.
+TeachSpark is a cutting-edge educational platform built with .NET 11 MVC and powered by advanced Large Language Models. It provides an intelligent, adaptive learning environment that personalizes content delivery based on individual learning patterns and preferences.
 
 ### ✨ Key Features
 
@@ -36,7 +36,7 @@ TeachSpark is a cutting-edge educational platform built with .NET 10 MVC and pow
 
 ### Prerequisites
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) or later (the repo pins SDK 10.0.101 via `global.json`)
+- [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0) or later (the repo pins SDK 11.0.100 via `global.json`)
 - [Node.js](https://nodejs.org/) 18.x or later
 - [Git](https://git-scm.com/) for version control
 
@@ -89,7 +89,7 @@ TeachSpark is built with a modern, scalable architecture:
 
 ### Backend
 
-- **Framework**: .NET 10 MVC
+- **Framework**: .NET 11 MVC
 - **Language**: C#
 - **Architecture**: Clean Architecture principles
 - **Database**: Entity Framework Core (configurable provider)

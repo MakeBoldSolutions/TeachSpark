@@ -56,7 +56,7 @@ for security-sensitive behavior.
 
 ## Technical Standards
 
-- TeachSpark is a .NET 10 ASP.NET Core MVC application with Razor views and EF Core.
+- TeachSpark is a .NET 11 ASP.NET Core MVC application with Razor views and EF Core.
 - Nullable reference types and implicit usings MUST remain enabled unless a change
 	includes a strong justification and localized mitigation.
 - Frontend assets MUST continue to build through the Node.js and webpack workflow
